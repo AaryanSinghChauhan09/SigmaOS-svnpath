@@ -1,0 +1,32 @@
+[package]
+name = "sigmaos-svnpath"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["SigmaOS Contributors"]
+description = "svnpath-compatible Subversion URL helper (devscripts)"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-svnpath"
+license = "GPL-3.0-or-later"
+keywords = ["sigmaos", "os", "debian", "vcs"]
+categories = ["os"]
+publish = false
+
+[lib]
+name = "sigmaos_svnpath"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "svnpath"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
