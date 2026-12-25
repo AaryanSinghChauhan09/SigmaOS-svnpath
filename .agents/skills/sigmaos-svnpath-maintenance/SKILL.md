@@ -11,7 +11,7 @@ Use this skill whenever modifying `SigmaOS-svnpath` code, manifests, tests, or d
 
 - **Component:** `SigmaOS-svnpath` · **Version:** `0.1.0` · **Category:** `system` · **Maturity:** `Implemented`
 - **Primary Language:** `Rust` · **Source Files:** 2 (275 non-empty LOC) · **Dedicated Test Files:** 1
-- **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Missing — enforce in crate root
+- **Rust Safety Guard:** `unsafe` confined to the `getpwuid_r` FFI block (fleet precedent per AGENTS.md); no other unsafe.
 - **Provides:** `svnpath`, `sigmaos-svnpath`
 - **Depends On:** None declared
 - **Test Evidence:** cargo test
@@ -42,7 +42,6 @@ Use this skill whenever modifying `SigmaOS-svnpath` code, manifests, tests, or d
 
 - [ ] Ensure `tests/` CLI integration tests cover `--help`, invalid flags, and edge cases.
 - [ ] Keep `README.md`, `STATUS.md`, and `wiki/` aligned with implemented flags only.
-- [ ] Add `#![forbid(unsafe_code)]` to crate root (`src/lib.rs` / `src/main.rs`).
 
 ## 5. Mandatory Verification Gate
 
