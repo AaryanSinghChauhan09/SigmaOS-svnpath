@@ -13,7 +13,6 @@
 //!   final newline matched by Perl's `$`) is replaced, then a
 //!   `~/.svnpath` Perl override file is `require`d when present.
 
-
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
