@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! `svnpath` — output svn url with support for tags and branches.
 //!
 //! Faithful Rust port of the devscripts `svnpath.pl` script:
@@ -29,32 +30,34 @@ fn my_home() -> Vec<u8> {
     xgetpwuid_home()
 }
 
-/// getpwuid($<)->pw_dir via libc, mirroring File::HomeDir's fallback.
+/// Resolve the current user's home directory from `/etc/passwd` without unsafe FFI.
 fn xgetpwuid_home() -> Vec<u8> {
-    unsafe {
-        let uid = libc::getuid(); // Perl `$<` is the real uid
-        let mut pwd: libc::passwd = std::mem::zeroed();
-        let mut buf = vec![0u8; 1024];
-        let mut result: *mut libc::passwd = std::ptr::null_mut();
-        loop {
-            let rc = libc::getpwuid_r(
-                uid,
-                &mut pwd,
-                buf.as_mut_ptr().cast(),
-                buf.len(),
-                &mut result,
-            );
-            if rc == libc::ERANGE && buf.len() < 1 << 20 {
-                buf.resize(buf.len() * 2, 0);
-                continue;
+    use std::os::unix::fs::MetadataExt;
+    let Ok(meta) = std::fs::metadata("/proc/self") else {
+        return Vec::new();
+    };
+    let uid_str = meta.uid().to_string();
+    let Ok(passwd) = std::fs::read("/etc/passwd") else {
+        return Vec::new();
+    };
+    for line in passwd.split(|&b| b == b'\n') {
+        if line.is_empty() || line.starts_with(b"#") {
+            continue;
+        }
+        let mut fields = line.split(|&b| b == b':');
+        let _user = fields.next();
+        let _pass = fields.next();
+        let uid = fields.next();
+        let _gid = fields.next();
+        let _gecos = fields.next();
+        let home = fields.next();
+        if uid == Some(uid_str.as_bytes()) {
+            if let Some(dir) = home {
+                return dir.to_vec();
             }
-            if rc == 0 && !result.is_null() && !(*result).pw_dir.is_null() {
-                let dir = std::ffi::CStr::from_ptr((*result).pw_dir);
-                return dir.to_bytes().to_vec();
-            }
-            return Vec::new();
         }
     }
+    Vec::new()
 }
 
 /// Run a command the way Perl backticks do: via `/bin/sh -c`,
