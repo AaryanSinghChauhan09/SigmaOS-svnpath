@@ -1,6 +1,7 @@
 ## SigmaOS-svnpath
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-svnpath — Development Plan
 - [svnpath_Wiki](svnpath_Wiki.md) — SigmaOS-svnpath Component Wiki
 
 ## Fleet
